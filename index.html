@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achadinhos do Dia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0b0b0b;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Cabeçalho Preto Estilo TikTok */
+    header {
+      background-color: #000000;
+      padding: 14px 20px;
+      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #a855f7;
+      box-shadow: -2px 0 8px rgba(37, 244, 238, 0.35), 2px 0 8px rgba(254, 44, 85, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      text-shadow: -1.5px 0 #25f4ee, 1.5px 0 #fe2c55;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #aaaaaa;
+      letter-spacing: 0.5px;
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 550px;
+      display: flex;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1px solid #2f2f2f;
+      border-radius: 999px;
+      background-color: #161616;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-bar input::placeholder {
+      color: #888;
+    }
+
+    .search-bar input:focus {
+      border-color: #ffffff;
+      box-shadow: -2px 0 0 #25f4ee, 2px 0 0 #fe2c55;
+    }
+
+    .admin-badge {
+      background: #fe2c55;
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: none;
+    }
+
+    /* Container Principal */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    /* Painel do Administrador (Oculto por padrão) */
+    #admin-panel {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+      display: none;
+    }
+
+    #admin-panel h2 {
+      font-size: 19px;
+      margin-bottom: 18px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-sair-admin {
+      background: #262626;
+      color: #ff4d4f;
+      border: 1px solid #3a3a3a;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-sair-admin:hover {
+      background: #333;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cccccc;
+    }
+
+    .form-group input {
+      padding: 11px;
+      background: #0b0b0b;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      border-color: #25f4ee;
+      outline: none;
+    }
+
+    .btn-adicionar {
+      margin-top: 20px;
+      background-color: #ffffff;
+      color: #000000;
+      border: none;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: -2px 2px 0 #25f4ee, 2px -2px 0 #fe2c55;
+      transition: transform 0.15s;
+    }
+
+    .btn-adicionar:hover {
+      transform: scale(1.02);
+    }
+
+    /* Vitrine de Produtos */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      background: #141414;
+      border: 1px solid #242424;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: #ffffff;
+      box-shadow: -3px 0 12px rgba(37, 244, 238, 0.2), 3px 0 12px rgba(254, 44, 85, 0.2);
+    }
+
+    .product-link {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-img-box {
+      width: 100%;
+      height: 220px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .product-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .product-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .tag-destaque {
+      font-size: 12px;
+      font-weight: 700;
+      color: #25f4ee;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .product-title {
+      font-size: 14px;
+      color: #cccccc;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Botão de excluir (aparece só para ADM) */
+    .btn-delete {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #fe2c55;
+      color: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    body.is-admin .btn-delete {
+      display: flex;
+    }
+
+    /* Rodapé e Bolinha Secreta */
+    footer {
+      background: #000000;
+      border-top: 1px solid #222;
+      padding: 26px 20px;
+      margin-top: 50px;
+      font-size: 13px;
+      color: #777;
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .termos-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* A BOLINHA NA FRENTE DOS TERMOS */
+    #secret-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #333333;
+      cursor: pointer;
+      display: inline-block;
+      transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    #secret-dot:hover {
+      background-color: #ffffff;
+      transform: scale(1.25);
+    }
+
+    body.is-admin #secret-dot {
+      background-color: #25f4ee;
+      box-shadow: 0 0 8px #25f4ee;
+    }
+
+    /* Modal de Senha ADM */
+    #login-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: #141414;
+      border: 1px solid #333;
+      padding: 26px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 350px;
+      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 14px;
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 16px;
+      background: #0b0b0b;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #ffffff;
+    }
+
+    .modal-box input:focus {
+      border-color: #25f4ee;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-cancelar {
+      background: #262626;
+      color: #ccc;
+    }
+
+    .btn-confirmar {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    @media (max-width: 600px) {
+      .header-container {
+        flex-wrap: wrap;
+      }
+      .search-bar {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho com sua Logo -->
+  <header>
+    <div class="header-container">
+      <a href="#" class="brand">
+        <!-- Salve sua logo como logo.png na mesma pasta deste arquivo -->
+        <img src="logo.png" alt="Achadinhos do Dia" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <span class="brand-title">Achadinhos do Dia</span>
+          <span class="brand-sub">PRODUTOS ÚTEIS PARA O SEU DIA!</span>
+        </div>
+      </a>
+
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Buscar achadinhos...">
+      </div>
+
+      <span class="admin-badge" id="admin-badge">MODO ADM</span>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main>
+    <!-- Painel de Cadastro (Aparece ao clicar na bolinha e digitar a senha) -->
+    <section id="admin-panel">
+      <h2>
+        Adicionar Novo Achadinho
+        <button class="btn-sair-admin" onclick="logoutAdmin()">Sair do ADM</button>
+      </h2>
+      <form id="product-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="prod-name">Nome do Produto</label>
+            <input type="text" id="prod-name" placeholder="Ex: Mini Projetor Portátil HD" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-price">Preço (R$)</label>
+            <input type="text" id="prod-price" placeholder="Ex: 189,90" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-image">Link da Foto (URL da Imagem)</label>
+            <input type="url" id="prod-image" placeholder="https://exemplo.com/foto.jpg" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-link">Link do Produto</label>
+            <input type="url" id="prod-link" placeholder="https://..." required>
+          </div>
+        </div>
+        <button type="submit" class="btn-adicionar">+ Publicar Produto</button>
+      </form>
+    </section>
+
+    <!-- Lista de Produtos -->
+    <div class="section-header">
+      <h1 class="section-title">Achadinhos em alta 🔥</h1>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+  </main>
+
+  <!-- Rodapé com a Bolinha na frente de Termos -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-links">
+        <div class="termos-wrapper">
+          <span id="secret-dot" title="Acesso restrito"></span>
+          <span>Termos e condições</span>
+        </div>
+        <span>Compra Segura</span>
+        <span>Entrega Rápida</span>
+      </div>
+      <span>© Achadinhos do Dia</span>
+    </div>
+  </footer>
+
+  <!-- Modal de Senha -->
+  <div id="login-modal">
+    <div class="modal-box">
+      <h3>Acesso Administrador</h3>
+      <input type="password" id="admin-pass" placeholder="Digite a senha do administrador">
+      <div class="modal-actions">
+        <button class="btn-cancelar" onclick="closeModal()">Cancelar</button>
+        <button class="btn-confirmar" onclick="checkPassword()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // SENHA DO ADMINISTRADOR
+    const SENHA_ADM = "gahe123";
+
+    const produtosIniciais = [
+      {
+        id: 1,
+        nome: "Fone De Ouvido Sem Fio Bluetooth JBL Tune 520BT Preto",
+        preco: "249,90",
+        imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_620419-MLU72638653835_112023-F.webp",
+        link: "https://www.mercadolivre.com.br"
+      },
+      {
+        id: 2,
+        nome: "Smartphone Galaxy A55 5G 256GB Tela 6.6 Super AMOLED",
+        preco: "1.899,00",
+        imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_799985-MLA75343033884_032024-F.webp",
+        link: "https://www.mercadolivre.com.br"
+      }
+    ];
+
+    let produtos = JSON.parse(localStorage.getItem("achadinhos_produtos")) || produtosIniciais;
+    let isAdmin = false;
+
+    const grid = document.getElementById("products-grid");
+    const adminPanel = document.getElementById("admin-panel");
+    const adminBadge = document.getElementById("admin-badge");
+    const loginModal = document.getElementById("login-modal");
+    const secretDot = document.getElementById("secret-dot");
+    const searchInput = document.getElementById("search-input");
+
+    function renderProdutos(filtro = "") {
+      grid.innerHTML = "";
+      const filtrados = produtos.filter(p =>
+        p.nome.toLowerCase().includes(filtro.toLowerCase())
+      );
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = "<p style='color:#888;'>Nenhum achadinho encontrado.</p>";
+        return;
+      }
+
+      filtrados.forEach(prod => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <button class="btn-delete" title="Remover produto" onclick="removerProduto(${prod.id})">×</button>
+          <a href="${prod.link}" target="_blank" rel="noopener noreferrer" class="product-link">
+            <div class="product-img-box">
+              <img src="${prod.imagem}" alt="${prod.nome}" onerror="this.src='https://via.placeholder.com/200?text=Sem+Foto'">
+            </div>
+            <div class="product-info">
+              <div class="product-price">R$ ${prod.preco}</div>
+              <div class="tag-destaque">⚡ Achadinho do dia</div>
+              <div class="product-title">${prod.nome}</div>
+            </div>
+          </a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("product-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const novoProduto = {
+        id: Date.now(),
+        nome: document.getElementById("prod-name").value.trim(),
+        preco: document.getElementById("prod-price").value.trim(),
+        imagem: document.getElementById("prod-image").value.trim(),
+        link: document.getElementById("prod-link").value.trim()
+      };
+
+      produtos.unshift(novoProduto);
+      localStorage.setItem("achadinhos_produtos", JSON.stringify(produtos));
+      this.reset();
+      renderProdutos(searchInput.value);
+    });
+
+    function removerProduto(id) {
+      if (!isAdmin) return;
+      if (confirm("Deseja excluir este produto?")) {
+        produtos = produtos.filter(p => p.id !== id);
+        localStorage.setItem("achadinhos_produtos", JSON.stringify(produtos));
+        renderProdutos(searchInput.value);
+      }
+    }
+
+    secretDot.addEventListener("click", () => {
+      if (isAdmin) {
+        adminPanel.scrollIntoView({ behavior: "smooth" });
+      } else {
+        loginModal.style.display = "flex";
+        document.getElementById("admin-pass").focus();
+      }
+    });
+
+    function closeModal() {
+      loginModal.style.display = "none";
+      document.getElementById("admin-pass").value = "";
+    }
+
+    function checkPassword() {
+      const pass = document.getElementById("admin-pass").value;
+      if (pass === SENHA_ADM) {
+        isAdmin = true;
+        document.body.classList.add("is-admin");
+        adminPanel.style.display = "block";
+        adminBadge.style.display = "inline-block";
+        closeModal();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        alert("Senha incorreta!");
+      }
+    }
+
+    document.getElementById("admin-pass").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPassword();
+    });
+
+    function logoutAdmin() {
+      isAdmin = false;
+      document.body.classList.remove("is-admin");
+      adminPanel.style.display = "none";
+      adminBadge.style.display = "none";
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      renderProdutos(e.target.value);
+    });
+
+    renderProdutos();
+  </script>
+</body>
+</html>
